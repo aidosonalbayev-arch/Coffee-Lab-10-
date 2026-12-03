@@ -96,3 +96,57 @@ and evaluate how clean the structure is.
 ```
 (This session had no `generate_figma_design` / `html_to_figma` tool, so the agent read the rendered page's DOM
 in headless Chrome (bounding boxes, computed colors and fonts) and rebuilt it with `use_figma` as frames, text and vectors.)
+
+## 8. User audit and icon-check prompts
+
+### 8a. Audit prompt
+
+- **Date:** 2026-12-03
+- **Screen:** All (project audit)
+- **Node IDs:** before Home `1:2`, Detail `1:26`, Cart `1:45`; after Home `3:2`, Detail `3:110`, Cart `3:144`
+- **Prompt text:**
+
+```
+First, read the existing project: before/, after/, report/, prompts.md, README.md.
+Tell me in a short list what already exists and what is missing for this assignment.
+Do not change any files yet.
+
+Assignment: "Design-to-Code with Figma MCP". Generate code from my Figma design via the
+Figma MCP server, compare with the design, improve the design, regenerate, compare again.
+
+Figma file: https://www.figma.com/design/GmEFHFbd1Hlhj6ah4oYx5Z/Lab-10
+- before (raw): Home node-id=1-2, Detail node-id=1-26, Cart node-id=1-45
+- after (design system): Home node-id=3-2, Detail node-id=3-110, Cart node-id=3-144
+
+Rules for all later steps:
+- Read the design only with the Figma MCP tools (get_design_context, get_screenshot,
+  get_variable_defs), never the browser page.
+- Plain HTML + CSS, mobile width 375px, nothing that is not in the design.
+- Same generation instruction for before and after.
+- Append every prompt I give you to prompts.md (date, screen, node-id, prompt text).
+- Stop after each step and wait for "continue".
+```
+
+### 8b. Icon-check, report, and prompt-log prompt
+
+- **Date:** 2026-12-03
+- **Screen:** Home, Detail, Cart
+- **Node IDs:** `3:2`, `3:110`, `3:144`
+- **Prompt text:**
+
+```
+Notes: React/Vite in after/ is allowed by the assignment (HTML/CSS or React). Do not convert it.
+Keep the extra form controls in before/ — they are an AI hallucination I will analyse in the report.
+
+Do these steps, then stop:
+1. Check the icons in after/ against Figma (node-ids 3-2, 3-110, 3-144) using get_design_context.
+   For each icon (nav home/favorites/cart/profile, back, minus, plus, search) say whether the code
+   shows the correct icon. Do not change code yet.
+2. In report/REPORT.md, find the comparison of before/ and add a row: "Extra form controls not in
+   the design (hallucination) — cause: unnamed layers, no components, little semantic context."
+3. In report/REPORT.md, add a section "MCP setup in VS Code with GitHub Copilot" with steps:
+   .mcp.json with https://mcp.figma.com/mcp, Start, Figma authentication, Agent mode,
+   #get_design_context check. Add placeholders [SCREENSHOT: mcp running], [SCREENSHOT: tools list],
+   [SCREENSHOT: Get Design Context call].
+4. Append this prompt and the previous audit prompt to prompts.md.
+```
